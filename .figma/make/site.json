@@ -1,0 +1,15 @@
+{
+  "title": "Jonasz Kubaszczyk – Content Manager & CMS Specialist (Showcase)",
+  "description": "An interactive showcase of Jonasz Kubaszczyk's career in content management and CMS platforms.",
+  "language": "en",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  },
+  "icons": {
+    "icon": "/favicon.png"
+  }
+}
