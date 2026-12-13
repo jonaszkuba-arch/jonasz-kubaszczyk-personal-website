@@ -257,7 +257,22 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
   const socialImage = config.openGraph?.image ?? ''
   const language = clean(config.language) || 'en'
   const googleAnalyticsId = clean(config.analytics?.googleAnalyticsId)
-  const robotsTxt = config.robots?.index === false ? 'User-agent: *\nDisallow: /\n' : ''
+  // Search engines stay out. The bots that build link previews (Messenger, WhatsApp, LinkedIn, X, Slack, Telegram,
+  // Discord) may still read the page, otherwise a shared link shows no picture.
+  const previewBots = [
+    'facebookexternalhit',
+    'Facebot',
+    'LinkedInBot',
+    'Twitterbot',
+    'WhatsApp',
+    'Slackbot',
+    'TelegramBot',
+    'Discordbot',
+  ]
+  const robotsTxt =
+    config.robots?.index === false
+      ? `${previewBots.map((bot) => `User-agent: ${bot}`).join('\n')}\nAllow: /\n\nUser-agent: *\nDisallow: /\n`
+      : ''
 
   return {
     name: 'figma-site-configuration',

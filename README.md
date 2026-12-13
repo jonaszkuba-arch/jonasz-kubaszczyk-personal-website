@@ -36,7 +36,8 @@ Every time you push a change to GitHub, the site rebuilds and updates by itself.
 - Colours, font sizes and layout: `src/styles/showcase.css` (colours are the `--paper`, `--ink`, `--accent` values at the top)
 - CV file for the Download CV buttons: `src/assets/Jonasz_Kubaszczyk_-_CV.pdf` (keep the file name when you replace it)
 - Company logos and the portrait: `src/assets/logos/` and `src/assets/profile.jpg`
-- Page title, description, search engine setting and tab icon: `.figma/make/site.json`
+- Page title, description and search engine setting: `.figma/make/site.json`
+- Tab icon, home-screen icon and the picture shown when the link is shared: `public/` (see "Link previews and icons")
 
 ## Search engines
 
@@ -44,9 +45,24 @@ This project is set to stay out of search engines (`"robots": { "index": false }
 so it can be shared by link without competing with the main CV site. To allow indexing, delete the `robots`
 block from that file.
 
-To get a picture in link previews (LinkedIn and others), add an image to `public/` and set `openGraph.image` in
-`.figma/make/site.json` to its full web address once the site has one, for example
-`https://your-address/og-image.jpg`.
+The generated `robots.txt` still lets the link-preview robots of Messenger, Facebook, LinkedIn, X, WhatsApp, Slack,
+Telegram and Discord read the page, so shared links can show the picture and title. Every other robot, including
+search engines, is told to stay out. The list of preview robots is `previewBots` in `vite.figma.config.ts`.
+
+## Link previews and icons
+
+Files in `public/`:
+
+- `favicon.svg`, `favicon.png`, `favicon.ico`: the icon in the browser tab (ultramarine rounded square with white "JK")
+- `apple-touch-icon.png`: the icon when the page is saved to a phone home screen
+- `og-image.jpg`: the 1200 x 630 card shown when the link is shared
+
+The tags that point to these files are in `index.html`. The card's web address there
+(`https://jonasz-kubaszczyk-web.netlify.app/`) has to be changed if the site gets a different address.
+
+Messenger, LinkedIn and others remember the first preview they made for a link. After changing the card, ask them to
+fetch it again: Meta's Sharing Debugger (https://developers.facebook.com/tools/debug/) has a "Scrape Again" button,
+and LinkedIn has a Post Inspector (https://www.linkedin.com/post-inspector/).
 
 ## Phones and accessibility
 
