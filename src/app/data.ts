@@ -293,7 +293,7 @@ export const certs: Cert[] = [
     issuer: "Coursera",
     date: "Nov 2022",
     credentialId: "DUC9WEDW5KWJ",
-    url: "https://www.coursera.org/account/accomplishments/certificate/DUC9WEDW5KWJ",
+    url: "https://coursera.org/share/78e394031d5ebe485ec30dfed11113fd",
     logo: "coursera",
   },
   {
@@ -301,7 +301,7 @@ export const certs: Cert[] = [
     issuer: "Coursera",
     date: "May 2021",
     credentialId: "3FHN4G7223D3",
-    url: "https://www.coursera.org/account/accomplishments/certificate/3FHN4G7223D3",
+    url: "https://coursera.org/share/ff688b70f052505d6c40c5672b902100",
     logo: "coursera",
   },
   {

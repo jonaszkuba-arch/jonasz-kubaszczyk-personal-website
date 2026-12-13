@@ -1,5 +1,7 @@
 // Chapter four: certifications and courses. The five credentials gather into a stack and fan out into the
 // grid as it scrolls into view (only where the grid has more than one column); cards tilt toward a mouse.
+// The additional courses are a checklist: every course is readable at once, and each one gets ticked off as it
+// scrolls into view.
 import { useEffect, useRef } from "react";
 import { clamp, enterProgress, onFrame, useReducedMotion } from "./engine";
 import { useTilt } from "./effects";
@@ -94,7 +96,37 @@ export function Proof() {
     };
   }, [reduced]);
 
-  const loop = [...courses, ...courses];
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const ul = list.current;
+    if (!ul) return;
+    const items = Array.from(ul.querySelectorAll<HTMLElement>(".course"));
+    const clear = () =>
+      items.forEach((li) => {
+        li.style.removeProperty("--box");
+        li.style.removeProperty("--check");
+        li.style.removeProperty("--hl");
+      });
+    if (reduced) {
+      clear(); // everything shows as ticked
+      return;
+    }
+    const off = onFrame((f) => {
+      const lefts = [...new Set(items.map((li) => li.offsetLeft))].sort((a, b) => a - b);
+      items.forEach((li) => {
+        // a little delay per column, so neighbours in one row tick one after the other
+        const col = lefts.indexOf(li.offsetLeft);
+        const p = enterProgress(li, f.vh, 100, 0.93 - col * 0.035);
+        li.style.setProperty("--box", clamp(p * 2).toFixed(3)); // the box fills first ...
+        li.style.setProperty("--check", clamp(p * 2 - 1).toFixed(3)); // ... then the tick is drawn
+        li.style.setProperty("--hl", Math.sin(Math.PI * clamp(p)).toFixed(3)); // selection frame flashes in between
+      });
+    });
+    return () => {
+      off();
+      clear();
+    };
+  }, [reduced]);
 
   return (
     <section id="proof" className="chapter chapter-proof" aria-label="Certifications and courses">
@@ -112,18 +144,24 @@ export function Proof() {
           ))}
         </div>
 
-        <h3 className="h-small proof-courses-title">Additional courses and training</h3>
-      </div>
-
-      <div className="marquee" role="list" aria-label="Additional courses and training">
-        <div className="marquee-track">
-          {loop.map((c, i) => (
-            <div className="course" role={i < courses.length ? "listitem" : undefined} aria-hidden={i < courses.length ? undefined : true} key={i}>
-              <span className="course-title">{c.title}</span>
-              <span className="course-cat">{c.category}</span>
-            </div>
+        <h3 className="h-small proof-courses-title" id="courses-title">
+          Additional courses and training
+        </h3>
+        <ul ref={list} className="courses" aria-labelledby="courses-title">
+          {courses.map((c) => (
+            <li className="course" key={c.title}>
+              <span className="course-tick" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M5.5 12.5l4.2 4.2 8.8-9.4" pathLength="1" />
+                </svg>
+              </span>
+              <span className="course-text">
+                <span className="course-title">{c.title}</span>
+                <span className="course-cat">{c.category}</span>
+              </span>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
