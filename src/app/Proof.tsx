@@ -1,9 +1,9 @@
 // Chapter four: certifications and courses. The five credentials gather into a stack and fan out into the
 // grid as it scrolls into view (only where the grid has more than one column); cards tilt toward a mouse.
-// The additional courses are a checklist: every course is readable at once, and each one gets ticked off as it
-// scrolls into view.
+// The additional courses are a list with a little book beside each one: every course is readable at once. On
+// desktop the books are simply open. On a phone they start closed and each one opens as it scrolls into view.
 import { useEffect, useRef } from "react";
-import { clamp, enterProgress, onFrame, useReducedMotion } from "./engine";
+import { clamp, enterProgress, onFrame, useMobile, useReducedMotion } from "./engine";
 import { useTilt } from "./effects";
 import { certs, courses, type Cert } from "./data";
 import { ApmgLogo, CourseraLogo, GoogleLogo } from "./brand-logos";
@@ -97,36 +97,35 @@ export function Proof() {
   }, [reduced]);
 
   const list = useRef<HTMLUListElement>(null);
+  const mobile = useMobile();
   useEffect(() => {
     const ul = list.current;
     if (!ul) return;
     const items = Array.from(ul.querySelectorAll<HTMLElement>(".course"));
     const clear = () =>
       items.forEach((li) => {
-        li.style.removeProperty("--box");
-        li.style.removeProperty("--check");
+        li.style.removeProperty("--open");
         li.style.removeProperty("--hl");
       });
-    if (reduced) {
-      clear(); // everything shows as ticked
+    if (reduced || !mobile) {
+      clear(); // desktop, reduced motion, or no script: every book is simply open
       return;
     }
     const off = onFrame((f) => {
       const lefts = [...new Set(items.map((li) => li.offsetLeft))].sort((a, b) => a - b);
       items.forEach((li) => {
-        // a little delay per column, so neighbours in one row tick one after the other
+        // a little delay per column, so neighbours in one row open one after the other
         const col = lefts.indexOf(li.offsetLeft);
-        const p = enterProgress(li, f.vh, 100, 0.93 - col * 0.035);
-        li.style.setProperty("--box", clamp(p * 2).toFixed(3)); // the box fills first ...
-        li.style.setProperty("--check", clamp(p * 2 - 1).toFixed(3)); // ... then the tick is drawn
-        li.style.setProperty("--hl", Math.sin(Math.PI * clamp(p)).toFixed(3)); // selection frame flashes in between
+        const p = clamp(enterProgress(li, f.vh, 120, 0.93 - col * 0.035));
+        li.style.setProperty("--open", (p * p * (3 - 2 * p)).toFixed(3)); // closed -> open, eased
+        li.style.setProperty("--hl", Math.sin(Math.PI * p).toFixed(3)); // the row's frame flashes while its book opens
       });
     });
     return () => {
       off();
       clear();
     };
-  }, [reduced]);
+  }, [reduced, mobile]);
 
   return (
     <section id="proof" className="chapter chapter-proof" aria-label="Certifications and courses">
@@ -150,9 +149,22 @@ export function Proof() {
         <ul ref={list} className="courses" aria-labelledby="courses-title">
           {courses.map((c) => (
             <li className="course" key={c.title}>
-              <span className="course-tick" aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false">
-                  <path d="M5.5 12.5l4.2 4.2 8.8-9.4" pathLength="1" />
+              <span className="course-book" aria-hidden="true">
+                <svg viewBox="0 0 34 28" focusable="false">
+                  <g className="bk-shift">
+                    <path className="bk-page" d="M17 3h12.4A1.6 1.6 0 0 1 31 4.6v18.8a1.6 1.6 0 0 1-1.6 1.6H17z" />
+                    <path className="bk-line" d="M21 9.5h7M21 13.5h7M21 17.5h4.5" />
+                    <g className="bk-left">
+                      <path className="bk-page" d="M17 3H4.6A1.6 1.6 0 0 0 3 4.6v18.8A1.6 1.6 0 0 0 4.6 25H17z" />
+                      <path className="bk-line" d="M6 9.5h7M6 13.5h7M6 17.5h4.5" />
+                    </g>
+                    <path className="bk-spine" d="M17 3v22" />
+                    <g className="bk-cover">
+                      <path className="bk-face" d="M17 3h12.4A1.6 1.6 0 0 1 31 4.6v18.8a1.6 1.6 0 0 1-1.6 1.6H17z" />
+                      <path className="bk-hinge" d="M20 3.8v20.4" />
+                      <path className="bk-ink" d="M23.5 9.5h4.5M23.5 13h3" />
+                    </g>
+                  </g>
                 </svg>
               </span>
               <span className="course-text">

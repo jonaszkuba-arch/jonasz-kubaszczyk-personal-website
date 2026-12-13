@@ -85,6 +85,8 @@ function useMedia(query: string, server = false) {
 
 export const useReducedMotion = () => useMedia("(prefers-reduced-motion: reduce)");
 export const usePointerFine = () => useMedia("(hover: hover) and (pointer: fine)");
+/** Phones, and touch tablets held upright: narrow screens, or touch-only screens up to a small tablet's width. */
+export const useMobile = () => useMedia("(max-width: 800px), (hover: none) and (pointer: coarse) and (max-width: 1100px)");
 
 /**
  * "Stacked" layout = no pinned scenes, everything flows as ordinary content. Used for people who asked for
