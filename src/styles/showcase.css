@@ -1285,8 +1285,9 @@ body {
 .proof-courses-title {
   margin: clamp(40px, 6vw, 80px) 0 0;
 }
-/* the additional courses: a checklist. Everything is readable from the start; the boxes fill and the ticks
-   are drawn as each row scrolls into view (--box, --check and --hl are set from the scroll position) */
+/* the additional courses: a list with a little book beside each one. Everything is readable from the start.
+   Books are open by default (desktop, reduced motion, no script). On phones the script sets --open from 0 (closed)
+   to 1 (open) as each row scrolls into view, and --hl flashes the row's frame while its book opens. */
 .courses {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
@@ -1296,44 +1297,80 @@ body {
   padding: 0;
 }
 .course {
-  --box: 1;
-  --check: 1;
+  --open: 1;
   --hl: 0;
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+  gap: 12px;
   padding: 14px 16px;
   border: 1px solid color-mix(in srgb, var(--accent) calc(var(--hl) * 80%), var(--line));
   border-radius: 6px;
   background: var(--card);
 }
-.course-tick {
+.course-book {
   flex: none;
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 24px;
-  height: 24px;
-  margin-top: 1px;
-  border: 2px solid color-mix(in srgb, var(--accent) calc(25% + var(--box) * 75%), var(--line));
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--accent) calc(var(--box) * 100%), transparent);
+  width: 34px;
+  height: 28px;
 }
-.course-tick svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: #fff;
-  stroke-width: 3.2;
-  stroke-linecap: round;
+.course-book svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* a closed book is one cover, centred; opening swings the cover to the left (it narrows to the spine, then the
+   left page widens out) while the whole book slides back to the middle */
+.bk-shift {
+  transform: translateX(calc((1 - var(--open)) * -7px));
+}
+.bk-cover {
+  transform-origin: 17px 14px;
+  transform: scaleX(clamp(0.001, calc(1 - var(--open) * 2), 1));
+}
+.bk-left {
+  transform-origin: 17px 14px;
+  transform: scaleX(clamp(0.001, calc(var(--open) * 2 - 1), 1));
+}
+.bk-page {
+  fill: color-mix(in srgb, var(--accent) 9%, var(--card));
+  stroke: var(--accent);
+  stroke-width: 1.6;
   stroke-linejoin: round;
 }
-.course-tick path {
-  stroke-dasharray: 1 2;
-  stroke-dashoffset: calc(1 - var(--check));
-  opacity: calc(var(--check) * 100);
+.bk-line,
+.bk-spine,
+.bk-hinge,
+.bk-ink {
+  fill: none;
+  stroke-linecap: round;
 }
-:root[data-theme="dark"] .course-tick svg {
+.bk-line {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+.bk-spine {
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+.bk-face {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.bk-hinge {
+  stroke: #fff;
+  stroke-width: 1.2;
+  opacity: 0.35;
+}
+.bk-ink {
+  stroke: #fff;
+  stroke-width: 1.6;
+  opacity: 0.9;
+}
+:root[data-theme="dark"] .bk-hinge,
+:root[data-theme="dark"] .bk-ink {
   stroke: #000;
 }
 .course-text {
